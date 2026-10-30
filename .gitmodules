@@ -1,7 +1,3 @@
-[submodule "packages/nomad-FAIR"]
-	path = packages/nomad-FAIR
-	url = https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-FAIR.git
-	branch = develop
 [submodule "packages/electronic-parsers"]
 	path = packages/electronic-parsers
 	url = git@github.com:nomad-coe/electronic-parsers.git
@@ -28,7 +24,12 @@
 	path = packages/nomad-baseclasses
 	url = git@github.com:nomad-hzb/nomad-baseclasses.git
 	branch = main
+[submodule "packages/nomad-FAIR"]
+	path = packages/nomad-FAIR
+	url = https://github.com/FAIRmat-NFDI/nomad
+[submodule "packages/nomad-docs"]
+	path = packages/nomad-docs
+	url = https://github.com/FAIRmat-NFDI/nomad-docs.git
 [submodule "packages/nomad-hysprint"]
 	path = packages/nomad-hysprint
-	url = git@github.com:nomad-hzb/nomad-hysprint.git
-	branch = main
+	url = https://github.com/nomad-hzb/nomad-hysprint

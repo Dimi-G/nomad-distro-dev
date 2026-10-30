@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 dependencies = [
-  "nomad-gui>=2.0.0b2",
+  "nomad-gui>=2.0.0",
   "nomad-lab[parsing, infrastructure]>=1.4.2",
   "perovskite-solar-cell-database",
   'nomad-porous-materials; sys_platform != "win32"',
@@ -24,7 +24,7 @@ dependencies = [
   "nomad-external-eln-integrations",
   "nomad-parser-plugins-workflow",
   "eelsdbconverter",
-  #"nomad-tfsc-general",
+  "nomad-tfsc-general",
   "nomad-hysprint",
 ]
 
@@ -33,7 +33,7 @@ members = [
   "packages/nomad-baseclasses",
   "packages/nomad-FAIR",
   "packages/nomad-hysprint",
-  #"packages/nomad-tfsc-general",
+  "packages/nomad-tfsc-general",
   "packages/nomad-plugins",
   "packages/nomad-perovskite-solar-cells-database",
   #"packages/database-parsers"
@@ -50,7 +50,7 @@ nomad-external-eln-integrations = { git = "https://github.com/FAIRmat-NFDI/nomad
 #nomad-parser-plugins-workflow = { workspace = true }
 #nomad-parser-plugins-database = { workspace = true }
 eelsdbconverter = { git = "https://github.com/nomad-coe/nomad-parser-eelsdb.git", rev = "788eb03dc71ef9b164e2a5ccb9c0209b546f5c38" }
-#nomad-tfsc-general = { workspace = true }
+nomad-tfsc-general = { workspace = true }
 nomad-hysprint = { workspace = true }
 
 [tool.uv]
@@ -62,8 +62,11 @@ dev-dependencies = [
   "poethepoet>=0.29.0",
 ]
 constraint-dependencies = ["hyperspy>=1.7.6"]
+# nomad-baseclasses pins pydantic<2.11 (from nomad 1.3); nomad-lab 2.0 is tested with 2.13.
+# Overrides replace every pydantic requirement, so keep the [email] extra nomad-lab needs.
+override-dependencies = ["pydantic[email]~=2.13.0"]
 required-version = ">=0.5.14"
-prerelease = "allow"
+prerelease = "if-necessary-or-explicit"
 
 [dependency-groups]
 dev = ["nomad-lab[parsing, infrastructure, dev]>=1.3.4", "poethepoet>=0.29.0"]

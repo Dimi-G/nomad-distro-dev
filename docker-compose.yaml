@@ -17,12 +17,21 @@
 # limitations under the License.
 #
 
+# NOMAD 2.0 stack (v2-trial worktree). It uses the same host ports as the main
+# nomad-distro-dev stack, so the two are compared by switching: stop one, start the other.
+# Container names and volumes differ, so each stack keeps its own data.
+# nomad.yaml must set elastic.version: '9'.
+# ES follows nomad-distro-template v2.0.0 (9.5.0). The template uses Mongo 8.0,
+# but MongoDB 8.x refuses to start (or crashes) on Linux kernels 6.19 to 7.0.13
+# (SERVER-121912, tcmalloc rseq), so this stack runs Mongo 7.0. Move to 8.0 once
+# the host kernel is >= 7.0.14 (fixed in mongo 8.0.30+, SERVER-125742).
+
 services:
   # the search engine
   elastic:
     restart: "no"
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.27
-    container_name: nomad_elastic
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.0
+    container_name: nomad_v2_elastic
     environment:
       - ES_JAVA_OPTS=-Xms512m -Xmx1g
       - cluster.routing.allocation.disk.threshold_enabled=true
@@ -34,26 +43,26 @@ services:
     ports:
       - 9200:9200
     volumes:
-      - nomad_elastic:/usr/share/elasticsearch/data
+      - nomad_elastic_9:/usr/share/elasticsearch/data
 
   # the user data db
   mongo:
     restart: "no"
-    image: mongo:5.0.6
-    container_name: nomad_mongo
+    image: mongo:7.0
+    container_name: nomad_v2_mongo
     environment:
       - MONGO_DATA_DIR=/data/db
       - MONGO_LOG_DIR=/dev/null
     ports:
       - 27017:27017
     volumes:
-      - nomad_mongo:/data/db
-      - nomad_mongo_config:/data/configdb
+      - nomad_mongo_7:/data/db
+      - nomad_mongo_7_config:/data/configdb
     command: mongod
     # --logpath=/dev/null # --quiet
 
   temporal:
-    container_name: nomad_temporal
+    container_name: nomad_v2_temporal
     image: temporalio/temporal:1.6.1
     command: server start-dev --ip 0.0.0.0
     volumes:
@@ -63,7 +72,7 @@ services:
       - 8080:8233
 
 volumes:
-  nomad_mongo:
-  nomad_mongo_config:
-  nomad_elastic:
+  nomad_mongo_7:
+  nomad_mongo_7_config:
+  nomad_elastic_9:
   nomad_temporal:

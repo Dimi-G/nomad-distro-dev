@@ -266,6 +266,14 @@ Do not:
 
 Pushing: `origin` uses HTTPS without stored credentials on this machine, but SSH works. Push with `git push git@github.com:Dimi-G/nomad-distro-dev.git main:main` or switch `origin` to the SSH URL.
 
+### v2-trial stack (this worktree)
+
+The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containers: `nomad_v2_elastic` (ES 9.5.0), `nomad_v2_mongo` (Mongo 7.0) and `nomad_v2_temporal`, each with separate volumes. They use **the same host ports as the main stack** (9200, 27017, 7233/8080), so only one stack runs at a time. Switch by running `docker compose down` in one checkout and `docker compose up -d` in the other; the volumes and data survive. The untracked `nomad.yaml` here sets `elastic.version: '9'`.
+
+- **MongoDB 8 does not run on this host.** On Linux kernels 6.19 to 7.0.13 (this machine runs 7.0.0), Mongo 8.x exits on startup or crashes (SERVER-121912). That is why this stack uses 7.0. Switch to 8.0 once the kernel is 7.0.14 or newer.
+- **pydantic override.** The root `pyproject.toml` overrides pydantic to `pydantic[email]~=2.13.0` to beat the stale `pydantic<2.11` pin in baseclasses. An override replaces every pydantic requirement, so it must keep the `[email]` extra; without it the API fails on startup with "email-validator is not installed".
+- **Prereleases.** `prerelease = "if-necessary-or-explicit"` keeps RCs such as pandas 3.1.0rc0 out.
+
 ### Infrastructure notes (nomad-lab 1.4.4.dev, October 2026)
 
 - **Elasticsearch**: nomad-lab supports ES 7 and 9 via `elastic.version` in `nomad.yaml` (default `'7'`, deprecated, removed in v2.2.0). This dev distro's docker-compose still runs 7.17, which is fine for development. Production template 2.0.0 uses 9.5.
