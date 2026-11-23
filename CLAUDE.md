@@ -268,9 +268,9 @@ Pushing: `origin` uses HTTPS without stored credentials on this machine, but SSH
 
 ### v2-trial stack (this worktree)
 
-The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containers: `nomad_v2_elastic` (ES 9.5.0), `nomad_v2_mongo` (Mongo 7.0) and `nomad_v2_temporal`, each with separate volumes. They use **the same host ports as the main stack** (9200, 27017, 7233/8080), so only one stack runs at a time. Switch by running `docker compose down` in one checkout and `docker compose up -d` in the other; the volumes and data survive. The untracked `nomad.yaml` here sets `elastic.version: '9'`.
+The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containers: `nomad_v2_elastic` (ES 9.5.5), `nomad_v2_mongo` (Mongo 9.0, volume `nomad_mongo_9`) and `nomad_v2_temporal`. They use **the same host ports as the main stack** (9200, 27017, 7233/8080), so only one stack runs at a time. The main stack's old containers (`nomad_mongo` 5.0.6, `nomad_elastic` 7.17, `nomad_temporal`) were removed on 2026-11-23; their volumes remain, and `docker compose up -d` in the main checkout recreates them. The untracked `nomad.yaml` here sets `elastic.version: '9'`.
 
-- **MongoDB 8 does not run on this host.** On Linux kernels 6.19 to 7.0.13 (this machine runs 7.0.0), Mongo 8.x exits on startup or crashes (SERVER-121912). That is why this stack uses 7.0. Switch to 8.0 once the kernel is 7.0.14 or newer.
+- **MongoDB 8.0 does not run on this host.** On Linux kernels 6.19 to 7.0.13 (this machine runs 7.0.0), Mongo 8.x exits on startup or crashes (SERVER-121912). Mongo 9.0.8 runs fine here, so this stack uses 9.0, ahead of the Oasis template's 8.0. The data was moved from 7.0 with `mongodump`/`mongorestore`; the old `nomad_mongo_7` volumes are a fallback and can be deleted.
 - **pydantic override.** The root `pyproject.toml` overrides pydantic to `pydantic[email]~=2.13.0` to beat the stale `pydantic<2.11` pin in baseclasses. An override replaces every pydantic requirement, so it must keep the `[email]` extra; without it the API fails on startup with "email-validator is not installed".
 - **Prereleases.** `prerelease = "if-necessary-or-explicit"` keeps RCs such as pandas 3.1.0rc0 out.
 
@@ -284,7 +284,7 @@ The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containe
 
 ## NOMAD 2.0, the new GUI, and HZB Oasis deployments
 
-nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. This dev distro was still on the 1.4.4.dev264 develop pin, 39 commits behind 2.0.0, as of 2026-10-20.
+nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. As of 2026-11-23 the v2-trial worktree runs nomad-FAIR develop (2.0.2.dev38, past v2.0.1) with upstream distro merged through #164; `main` is still on the 1.4.4.dev264 pin.
 
 - **Plugin code**: use the `/nomad-plugin-modernize` skill. Its audit script is `.claude/skills/nomad-plugin-modernize/scripts/audit_plugin.py`.
   - The biggest issue is the **115 legacy `a_plot` annotations**, 97 of them in baseclasses. The new GUI does not render them. Convert them to `PlotSection` plots before the old GUI is removed in v2.3.0.

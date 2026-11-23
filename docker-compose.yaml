@@ -21,16 +21,18 @@
 # nomad-distro-dev stack, so the two are compared by switching: stop one, start the other.
 # Container names and volumes differ, so each stack keeps its own data.
 # nomad.yaml must set elastic.version: '9'.
-# ES follows nomad-distro-template v2.0.0 (9.5.0). The template uses Mongo 8.0,
-# but MongoDB 8.x refuses to start (or crashes) on Linux kernels 6.19 to 7.0.13
-# (SERVER-121912, tcmalloc rseq), so this stack runs Mongo 7.0. Move to 8.0 once
-# the host kernel is >= 7.0.14 (fixed in mongo 8.0.30+, SERVER-125742).
+# ES follows nomad-distro-template v2.0.1 (9.5.x, patch-bumped to 9.5.5).
+# Mongo runs 9.0, ahead of the template's 8.0. MongoDB 8.0 refuses to start (or
+# crashes) on Linux kernels 6.19 to 7.0.13 (SERVER-121912, tcmalloc rseq); 9.0.8
+# was tested on this host (kernel 7.0.0) and runs fine. Data from the earlier 7.0
+# container was moved with mongodump/mongorestore; the nomad_mongo_7 volumes are
+# kept as a fallback and can be removed once the 9.0 stack is confirmed.
 
 services:
   # the search engine
   elastic:
     restart: "no"
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
     container_name: nomad_v2_elastic
     environment:
       - ES_JAVA_OPTS=-Xms512m -Xmx1g
@@ -48,7 +50,7 @@ services:
   # the user data db
   mongo:
     restart: "no"
-    image: mongo:7.0
+    image: mongo:9.0
     container_name: nomad_v2_mongo
     environment:
       - MONGO_DATA_DIR=/data/db
@@ -56,8 +58,8 @@ services:
     ports:
       - 27017:27017
     volumes:
-      - nomad_mongo_7:/data/db
-      - nomad_mongo_7_config:/data/configdb
+      - nomad_mongo_9:/data/db
+      - nomad_mongo_9_config:/data/configdb
     command: mongod
     # --logpath=/dev/null # --quiet
 
@@ -72,7 +74,7 @@ services:
       - 8080:8233
 
 volumes:
-  nomad_mongo_7:
-  nomad_mongo_7_config:
+  nomad_mongo_9:
+  nomad_mongo_9_config:
   nomad_elastic_9:
   nomad_temporal:
