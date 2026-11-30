@@ -56,7 +56,7 @@ The new GUI (the `nomad-gui` package) is served by the API at `http://localhost:
 
 Which local plugins are active is controlled in two places, and they must agree:
 
-1. Root `pyproject.toml`: the plugin must be listed in `[project] dependencies`, `[tool.uv.workspace] members`, and `[tool.uv.sources]` (`{ workspace = true }`). Commented-out lines mean the plugin is not installed. Run `uv sync` after changing them.
+1. Root `pyproject.toml`: the plugin must be listed in `[project] dependencies`, `[tool.uv.workspace] members`, and `[tool.uv.sources]` (`{ workspace = true }`). Commented-out lines mean the plugin is not installed. Run `uv run poe sync` after changing them (a plain `uv sync` drops nomad-gui).
 2. Root `nomad.yaml` (untracked, local): `plugins.entry_points.include` lists the entry points the running server loads. An installed plugin whose entry points are not listed is inactive.
 
 **Parser overlap**: when nomad-hysprint and nomad-tfsc-general are both installed, the hysprint batch parser also matches tfsc-general's Excel test files, so tfsc-general tests fail unless hysprint's entry points are excluded. Run tfsc-general tests with a config that excludes them, for example a temp `nomad.yaml` passed via `NOMAD_CONFIG`:
@@ -273,6 +273,9 @@ The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containe
 - **Mongo is pinned to 8.0.4, for development only.** On Linux kernels 6.19 to 7.0.13 (this machine runs 7.0.0), current Mongo 8.0.x images crash or hang (SERVER-121912). 8.0.4 works but lacks later security fixes, so never use it in an Oasis. Move to `docker.io/mongo:8.0` once the kernel is 7.0.14 or newer. The stack was started fresh on 2026-11-23, with no data migrated.
 - **pydantic override.** The root `pyproject.toml` overrides pydantic to `pydantic[email]~=2.13.0` to beat the stale `pydantic<2.11` pin in baseclasses. An override replaces every pydantic requirement, so it must keep the `[email]` extra; without it the API fails on startup with "email-validator is not installed".
 - **Prereleases.** `prerelease = "if-necessary-or-explicit"` keeps RCs such as pandas 3.1.0rc0 out.
+- **Two modes: oasis and edge.** `uv run poe use-oasis` checks out nomad-FAIR at the tag the Perseus Oasis runs (`v2.0.1`) and installs `nomad-gui==2.0.1`. `uv run poe use-edge` moves nomad-FAIR to `develop` HEAD and installs the newest nomad-gui develop build from the GitLab index. `uv run poe mode` shows the current mode and versions. The mode is stored in the untracked `.nomad-mode` file, and the logic is in `scripts/nomad_mode.py`. When the Oasis image is updated, change `OASIS_NOMAD_REF` there and the `gui-oasis` group in `pyproject.toml`.
+- **nomad-gui comes from the `gui-oasis`/`gui-edge` dependency groups, not from `[project] dependencies`.** A plain `uv sync` removes it. Use `uv run poe sync` instead. `uv run` alone leaves it in place.
+- **The `packages/nomad-FAIR` pointer always shows as modified** in `git status`, because the mode checks out a different commit than the pin. Don't commit that pointer by accident.
 
 ### Infrastructure notes (nomad-lab 1.4.4.dev, October 2026)
 
@@ -284,7 +287,7 @@ The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containe
 
 ## NOMAD 2.0, the new GUI, and HZB Oasis deployments
 
-nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. As of 2026-11-23 the v2-trial worktree runs nomad-FAIR develop (2.0.2.dev38, past v2.0.1) with upstream distro merged through #164; `main` is still on the 1.4.4.dev264 pin.
+nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. As of 2026-11-30 the v2-trial worktree switches between nomad-lab 2.0.1 (Oasis mode) and nomad-FAIR develop (edge mode, see "Two modes" above), with upstream distro merged through #167; `main` is still on the 1.4.4.dev264 pin.
 
 - **Plugin code**: use the `/nomad-plugin-modernize` skill. Its audit script is `.claude/skills/nomad-plugin-modernize/scripts/audit_plugin.py`.
   - The biggest issue is the **115 legacy `a_plot` annotations**, 97 of them in baseclasses. The new GUI does not render them. Convert them to `PlotSection` plots before the old GUI is removed in v2.3.0.
