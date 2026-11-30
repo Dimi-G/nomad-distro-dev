@@ -266,9 +266,9 @@ Do not:
 
 Pushing: `origin` uses HTTPS without stored credentials on this machine, but SSH works. Push with `git push git@github.com:Dimi-G/nomad-distro-dev.git main:main` or switch `origin` to the SSH URL.
 
-### v2-trial stack (this worktree)
+### NOMAD 2 stack (`main`, worked on in `/home/a5263/nomad-distro-dev-v2`)
 
-The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containers: `nomad_v2_elastic` (ES 9.5.0, volume `nomad_elastic_9_5_0`), `nomad_v2_mongo` (Mongo 8.0.4, volume `nomad_mongo_8`) and `nomad_v2_temporal`. They use **the same host ports as the main stack** (9200, 27017, 7233/8080), so only one stack runs at a time. The main stack's old containers (`nomad_mongo` 5.0.6, `nomad_elastic` 7.17, `nomad_temporal`) were removed on 2026-11-23; their volumes remain, and `docker compose up -d` in the main checkout recreates them. The untracked `nomad.yaml` here sets `elastic.version: '9'`.
+Since 2026-11-30 the former `v2-trial` branch is `main`, checked out in `/home/a5263/nomad-distro-dev-v2`. The old folder `/home/a5263/nomad-distro-dev` holds the git directory, so don't delete it. It is parked on a detached HEAD at the old 1.4.4 commit 8c17f40, with uncommitted changes kept. The stack has its own containers: `nomad_v2_elastic` (ES 9.5.0, volume `nomad_elastic_9_5_0`), `nomad_v2_mongo` (Mongo 8.0.4, volume `nomad_mongo_8`) and `nomad_v2_temporal`. They use **the same host ports as the main stack** (9200, 27017, 7233/8080), so only one stack runs at a time. The main stack's old containers (`nomad_mongo` 5.0.6, `nomad_elastic` 7.17, `nomad_temporal`) were removed on 2026-11-23; their volumes remain, and `docker compose up -d` in the main checkout recreates them from the old commit. The untracked `nomad.yaml` here sets `elastic.version: '9'`.
 
 - **Mongo is pinned to 8.0.4, for development only.** On Linux kernels 6.19 to 7.0.13 (this machine runs 7.0.0), current Mongo 8.0.x images crash or hang (SERVER-121912). 8.0.4 works but lacks later security fixes, so never use it in an Oasis. Move to `docker.io/mongo:8.0` once the kernel is 7.0.14 or newer. The stack was started fresh on 2026-11-23, with no data migrated.
 - **pydantic override.** The root `pyproject.toml` overrides pydantic to `pydantic[email]~=2.13.0` to beat the stale `pydantic<2.11` pin in baseclasses. An override replaces every pydantic requirement, so it must keep the `[email]` extra; without it the API fails on startup with "email-validator is not installed".
@@ -287,7 +287,7 @@ The `v2-trial` worktree (`/home/a5263/nomad-distro-dev-v2`) has its own containe
 
 ## NOMAD 2.0, the new GUI, and HZB Oasis deployments
 
-nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. As of 2026-11-30 the v2-trial worktree switches between nomad-lab 2.0.1 (Oasis mode) and nomad-FAIR develop (edge mode, see "Two modes" above), with upstream distro merged through #167; `main` is still on the 1.4.4.dev264 pin.
+nomad-lab **2.0.0** and nomad-gui **2.0.0** were released on 2026-10-18, together with nomad-distro-template v2.0.0. As of 2026-11-30 `main` switches between nomad-lab 2.0.1 (Oasis mode) and nomad-FAIR develop (edge mode, see "Two modes" above), with upstream distro merged through #167.
 
 - **Plugin code**: use the `/nomad-plugin-modernize` skill. Its audit script is `.claude/skills/nomad-plugin-modernize/scripts/audit_plugin.py`.
   - The biggest issue is the **115 legacy `a_plot` annotations**, 97 of them in baseclasses. The new GUI does not render them. Convert them to `PlotSection` plots before the old GUI is removed in v2.3.0.
