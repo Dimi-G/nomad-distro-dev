@@ -167,3 +167,6 @@ cython_debug/
 
 # local NOMAD mode (oasis/edge), see scripts/nomad_mode.py
 .nomad-mode
+
+# runtime files of the new GUI (nomad-gui writes its built frontend here)
+/run/
