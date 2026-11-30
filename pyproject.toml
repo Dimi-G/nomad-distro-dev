@@ -25,14 +25,14 @@ dependencies = [
   "nomad-parser-plugins-workflow",
   "eelsdbconverter",
   "nomad-tfsc-general",
-  "nomad-hysprint",
+  #"nomad-hysprint",
 ]
 
 [tool.uv.workspace]
 members = [
   "packages/nomad-baseclasses",
   "packages/nomad-FAIR",
-  "packages/nomad-hysprint",
+  #"packages/nomad-hysprint",
   "packages/nomad-tfsc-general",
   "packages/nomad-plugins",
   "packages/nomad-perovskite-solar-cells-database",
@@ -51,7 +51,7 @@ nomad-external-eln-integrations = { git = "https://github.com/FAIRmat-NFDI/nomad
 #nomad-parser-plugins-database = { workspace = true }
 eelsdbconverter = { git = "https://github.com/nomad-coe/nomad-parser-eelsdb.git", rev = "788eb03dc71ef9b164e2a5ccb9c0209b546f5c38" }
 nomad-tfsc-general = { workspace = true }
-nomad-hysprint = { workspace = true }
+#nomad-hysprint = { workspace = true }
 
 [tool.uv]
 extra-index-url = [
