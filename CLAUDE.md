@@ -261,7 +261,7 @@ uv sync
 Do not:
 
 - **Run `git pull` or `git pull --recurse-submodules`** in the superproject. Upstream's README advice assumes a plain clone. Here it pulls the stale fork, and with rebase enabled it replays every local commit onto it.
-- **Run a blanket `git submodule update --init --recursive`**. It detaches nomad-baseclasses, nomad-hysprint, nomad-tfsc-general and the perovskite database from the branches they are developed on and resets them to old pinned commits. Update those repos inside their own directories, then commit the new pointers here with `git add packages/<name>`.
+- **Run a blanket `git submodule update --init --recursive`**. It detaches nomad-baseclasses, nomad-hysprint and nomad-tfsc-general from the branches they are developed on and resets them to old pinned commits. Update those repos inside their own directories, then commit the new pointers here with `git add packages/<name>`.
 - **Commit large binaries** such as installers to the superproject. Check `git diff --stat origin/main..main` before pushing.
 
 Pushing: `origin` uses HTTPS without stored credentials on this machine, but SSH works. Push with `git push git@github.com:Dimi-G/nomad-distro-dev.git main:main` or switch `origin` to the SSH URL.

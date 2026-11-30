@@ -1,25 +1,7 @@
-[submodule "packages/electronic-parsers"]
-	path = packages/electronic-parsers
-	url = git@github.com:nomad-coe/electronic-parsers.git
-[submodule "atomistic-parsers"]
-	path = atomistic-parsers
-	url = git@github.com:nomad-coe/atomistic-parsers.git
-[submodule "packages/workflow-parsers"]
-	path = packages/workflow-parsers
-	url = git@github.com:nomad-coe/workflow-parsers.git
-[submodule "packages/database-parsers"]
-	path = packages/database-parsers
-	url = git@github.com:nomad-coe/database-parsers.git
-[submodule "packages/nomad-plugins"]
-	path = packages/nomad-plugins
-	url = git@github.com:blueraft/nomad-plugins.git
 [submodule "packages/nomad-tfsc-general"]
 	path = packages/nomad-tfsc-general
 	url = git@github.com:nomad-hzb/nomad-tfsc-general.git
 	branch = main
-[submodule "packages/nomad-perovskite-solar-cells-database"]
-	path = packages/nomad-perovskite-solar-cells-database
-	url = https://github.com/FAIRmat-NFDI/nomad-perovskite-solar-cells-database.git
 [submodule "packages/nomad-baseclasses"]
 	path = packages/nomad-baseclasses
 	url = git@github.com:nomad-hzb/nomad-baseclasses.git

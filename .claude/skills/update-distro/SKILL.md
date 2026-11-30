@@ -22,7 +22,7 @@ Check `git config pull.rebase` is `false` in this repo.
 1. The superproject working tree must be clean. If not, ask the user whether to commit or stash. A stash must be re-applied in step 6.
 2. Record each HZB plugin repo's branch and commit, so they can be restored if anything moves them:
    ```bash
-   for p in nomad-baseclasses nomad-hysprint nomad-tfsc-general nomad-perovskite-solar-cells-database; do
+   for p in nomad-baseclasses nomad-hysprint nomad-tfsc-general; do
      echo "$p $(git -C packages/$p rev-parse --abbrev-ref HEAD) $(git -C packages/$p rev-parse --short HEAD)"; done
    ```
 3. Fetch and make a backup branch:
